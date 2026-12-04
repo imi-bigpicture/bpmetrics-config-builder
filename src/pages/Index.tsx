@@ -8,12 +8,13 @@ import { AttributeTable } from "@/components/AttributeTable";
 import { SelectionPanel } from "@/components/SelectionPanel";
 import { JsonPreview } from "@/components/JsonPreview";
 import { ReferenceGraph } from "@/components/ReferenceGraph";
-import { Button } from "@/components/ui/button";
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card";
+import { Button } from "@/components/ui/button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from "@/components/ui/resizable";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Database, RefreshCw, GitBranch, List, Link2, HelpCircle, Filter, Info } from "lucide-react";
+import { Database, RefreshCw, GitBranch, List, Link2, HelpCircle, Info, FolderGit2, ExternalLink, MoreHorizontal } from "lucide-react";
 import { Link } from "react-router-dom";
 import { ChangelogPopover } from "@/components/ChangelogPopover";
 import { toast } from "sonner";
@@ -201,38 +202,6 @@ const Index = () => {
     setSelectedAttributes(newSelectedAttributes);
   };
 
-  const handleSelectSlidetapMinimum = () => {
-    const targetIds = ["biological_being", "case", "specimen", "block", "slide", "image"];
-    const ids: string[] = [];
-    const missing: string[] = [];
-    for (const target of targetIds) {
-      // Match against entity id with or without "_entity" suffix, plus name fallback
-      const entity =
-        entities.find((e) => e.id === target) ||
-        entities.find((e) => e.id === `${target}_entity`) ||
-        entities.find((e) => e.id.replace(/_entity$/, "") === target) ||
-        entities.find((e) => e.name.toLowerCase().replace(/\s+entity$/, "").replace(/\s+/g, "_") === target);
-      if (!entity) {
-        missing.push(target);
-        continue;
-      }
-      for (const attr of entity.attributes) {
-        if (attr.required) ids.push(attr.id);
-      }
-    }
-
-    const toAdd = ids.filter((id) => !selectedAttributes.has(id));
-    if (toAdd.length === 0) {
-      toast.info("All MSMdad-required slidetap attributes are already selected");
-    } else {
-      handleToggleManyAttributes(toAdd, true);
-      toast.success(`Added ${toAdd.length} MSMdad-required attribute${toAdd.length === 1 ? "" : "s"}`);
-    }
-    if (missing.length > 0) {
-      toast.warning(`Entities not found in loaded schema: ${missing.join(", ")}`);
-    }
-  };
-
   const handleClearAll = () => {
     setSelections([]);
     setSelectedAttributes(new Set());
@@ -386,7 +355,7 @@ const Index = () => {
   const currentEntity = entities.find((e) => e.id === selectedEntity);
 
   return (
-    <div className={`flex flex-col bg-background ${activeTab === 'graph' ? 'min-h-screen lg:h-screen lg:overflow-hidden' : 'min-h-screen'}`}>
+    <div className="flex flex-col bg-background min-h-screen">
       {/* Header */}
       <header className="border-b bg-card">
         <div className="container mx-auto px-4 sm:px-6 py-3 sm:py-4">
@@ -397,82 +366,129 @@ const Index = () => {
               </div>
               <div className="min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <h1 className="text-lg sm:text-2xl font-bold text-foreground leading-tight">bpmetrics Config Builder</h1>
+                  <h1 className="text-lg sm:text-2xl font-bold text-foreground leading-tight">Bigpicture Metadata Browser</h1>
                   <ChangelogPopover />
                 </div>
                 <p className="text-xs sm:text-sm text-muted-foreground">Metadata Extraction Helper</p>
               </div>
             </div>
-            <div className="grid grid-cols-2 sm:flex sm:items-center gap-2 sm:flex-wrap">
-              <HoverCard>
-                <HoverCardTrigger asChild>
-                  <Button variant="outline" size="sm" asChild className="w-full sm:w-auto">
-                    <Link to="/bpselect">
-                      <Filter className="w-4 h-4 mr-2" />
-                      bpselect Config
-                    </Link>
-                  </Button>
-                </HoverCardTrigger>
-                <HoverCardContent className="w-72">
-                  <p className="text-sm text-muted-foreground">
-                    bpselect is a Go-based runtime selection tool for Bigpicture metadata archives. It consumes a SelectionConfig, scans the archive, and produces a manifest of matched images with their biological context. This site builds that config. It is still experimental and not deployed in production.
-                  </p>
+            <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center sm:flex-wrap lg:justify-end">
+              <div className="contents sm:flex sm:items-center sm:gap-2">
+                <HoverCard openDelay={150} closeDelay={100}>
+                  <HoverCardTrigger asChild>
+                    <Button variant="outline" size="sm" asChild className="hidden sm:inline-flex sm:w-auto">
+                      <a
+                        href="https://github.com/imi-bigpicture/bigpicture-msmdad/tree/main"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        MSMDAD Repo
+                        <ExternalLink className="ml-2 h-3.5 w-3.5 text-muted-foreground" />
+                      </a>
+                    </Button>
+                  </HoverCardTrigger>
+                  <HoverCardContent align="start" className="w-72">
+                    <p className="text-sm text-muted-foreground">
+                      A companion editor where you can pull the MSMDAD repository into your own GitHub, edit it, save, and open a pull request with suggestions.
+                    </p>
+                    <a
+                      href="https://msmdad-editor.tools.balsever.se/"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-2 inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"
+                    >
+                      Open MSMDAD Editor
+                      <ExternalLink className="h-3.5 w-3.5" />
+                    </a>
+                  </HoverCardContent>
+                </HoverCard>
+                <Button variant="outline" size="sm" asChild className="hidden sm:inline-flex sm:w-auto">
                   <a
-                    href="https://github.com/imi-bigpicture/bpselect"
+                    href="https://github.com/imi-bigpicture/bigpicture-metaflex"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="mt-2 inline-flex items-center text-sm text-primary hover:underline"
                   >
-                    View bpselect repository
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      width="14"
-                      height="14"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      className="ml-1"
-                    >
-                      <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
-                      <polyline points="15 3 21 3 21 9" />
-                      <line x1="10" x2="21" y1="14" y2="3" />
-                    </svg>
+                    Metaflex Repo
+                    <ExternalLink className="ml-2 h-3.5 w-3.5 text-muted-foreground" />
                   </a>
-                  <p className="mt-1 text-xs text-muted-foreground/70">
-                    Repository is private; requires imi-bigpicture organization access.
-                  </p>
-                </HoverCardContent>
-              </HoverCard>
+                </Button>
+              </div>
+              <div className="hidden h-6 w-px bg-border lg:block" aria-hidden="true" />
               <Button variant="ghost" size="sm" onClick={() => setShowWelcome(true)} className="w-full sm:w-auto">
                 <HelpCircle className="w-4 h-4 mr-2" />
                 Help
               </Button>
-              <Button variant="outline" size="sm" onClick={handleRefreshSchemas} disabled={isRefreshing} className="w-full sm:w-auto">
+              <Button variant="ghost" size="sm" onClick={handleRefreshSchemas} disabled={isRefreshing} className="w-full sm:w-auto text-muted-foreground hover:text-foreground">
                 <RefreshCw className={`w-4 h-4 mr-2 ${isRefreshing ? "animate-spin" : ""}`} />
                 <span className="hidden sm:inline">Refresh Schemas</span>
                 <span className="sm:hidden">Refresh</span>
               </Button>
-              <Button variant="outline" size="sm" asChild className="w-full sm:w-auto">
-                <a
-                  href="https://github.com/imi-bigpicture/bigpicture-msmdad/tree/main"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  MSMDAD Repo
+              <Button variant="link" size="sm" asChild className="hidden sm:inline-flex text-muted-foreground hover:text-foreground px-2">
+                <a href="https://github.com/imi-bigpicture/bpmetrics" target="_blank" rel="noopener noreferrer">
+                  <FolderGit2 className="w-4 h-4 mr-1.5" />
+                  bpmetrics
                 </a>
               </Button>
-              <Button variant="outline" size="sm" asChild className="w-full sm:w-auto">
-                <a
-                  href="https://github.com/imi-bigpicture/bigpicture-metaflex"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Metaflex Repo
-                </a>
-              </Button>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="outline" size="sm" className="w-full sm:hidden">
+                    <FolderGit2 className="w-4 h-4 mr-2" />
+                    Repositories
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-52">
+                  <DropdownMenuItem asChild>
+                    <a href="https://github.com/imi-bigpicture/bigpicture-msmdad/tree/main" target="_blank" rel="noopener noreferrer">
+                      MSMDAD <ExternalLink className="ml-auto h-3.5 w-3.5" />
+                    </a>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <a href="https://msmdad-editor.tools.balsever.se/" target="_blank" rel="noopener noreferrer">
+                      MSMDAD Editor <ExternalLink className="ml-auto h-3.5 w-3.5" />
+                    </a>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <a href="https://github.com/imi-bigpicture/bigpicture-metaflex" target="_blank" rel="noopener noreferrer">
+                      Metaflex <ExternalLink className="ml-auto h-3.5 w-3.5" />
+                    </a>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <a href="https://github.com/imi-bigpicture/bpmetrics" target="_blank" rel="noopener noreferrer">
+                      bpmetrics <ExternalLink className="ml-auto h-3.5 w-3.5" />
+                    </a>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <Link to="/bpselect">
+                      bpselect Config <span className="ml-auto text-xs text-muted-foreground">Experimental</span>
+                    </Link>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" size="icon" className="hidden sm:inline-flex text-muted-foreground" aria-label="More information">
+                    <MoreHorizontal className="h-4 w-4" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-72">
+                  <DropdownMenuItem asChild>
+                    <Link to="/bpselect">
+                      bpselect Config <span className="ml-auto text-xs text-muted-foreground">Experimental</span>
+                    </Link>
+                  </DropdownMenuItem>
+                  <p className="px-2 py-1.5 text-xs text-muted-foreground">
+                    bpselect is a Go-based runtime selection tool for Bigpicture metadata archives. It consumes a SelectionConfig, scans the archive, and produces a manifest of matched images with their biological context. This site builds that config. It is still experimental and not deployed in production.
+                  </p>
+                  <DropdownMenuItem asChild>
+                    <a href="https://github.com/imi-bigpicture/bpselect" target="_blank" rel="noopener noreferrer">
+                      View bpselect repository <ExternalLink className="ml-auto h-3.5 w-3.5" />
+                    </a>
+                  </DropdownMenuItem>
+                  <p className="px-2 pb-1.5 text-xs text-muted-foreground">
+                    Repository is private; requires imi-bigpicture organization access.
+                  </p>
+                </DropdownMenuContent>
+              </DropdownMenu>
             </div>
           </div>
         </div>
@@ -546,7 +562,6 @@ const Index = () => {
                         selectedAttributes={selectedAttributes}
                         onToggleAttribute={handleToggleAttribute}
                         onToggleManyAttributes={handleToggleManyAttributes}
-                        onSelectSlidetapMinimum={handleSelectSlidetapMinimum}
                       />
                     ) : (
                       <div className="flex items-center justify-center h-full bg-card rounded-lg border">
@@ -598,7 +613,7 @@ const Index = () => {
             </div>
           </TabsContent>
 
-          <TabsContent value="graph" className="mt-4 min-h-[80vh] lg:h-[calc(100vh-180px)]">
+          <TabsContent value="graph" className="mt-4 min-h-[80vh] lg:h-[calc(100vh-240px)]">
             <ReferenceGraph entities={entities} />
           </TabsContent>
         </Tabs>

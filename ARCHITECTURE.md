@@ -97,9 +97,26 @@ src/lib/
   bpselectConstants.ts              bpselect's supported filter pairs (hand-synced)
   modelJsonConstants.ts             SlideTap's fixed entity skeleton (hand-synced)
   uuidv5.ts                         deterministic attribute IDs for model.json
+  buildSelection.ts                 the one place a Selection gets built from an Entity/Attribute
+  safeStorage.ts                    localStorage read/write that can't throw
 src/pages/
   Index.tsx                         main Schema Explorer page
   BpselectConfig.tsx                bpselect config page
+```
+
+## Testing
+
+`npm test` runs Vitest. The suite is targeted rather than full coverage: it covers the logic most
+likely to fail silently.
+
+```
+src/lib/uuidv5.test.ts                 deterministic UUIDs (same input -> same output)
+src/lib/buildSelection.test.ts         the single Selection-building helper
+src/lib/safeStorage.test.ts            localStorage failures are handled, not thrown
+src/lib/bpselectConstants.test.ts      7 unique filter pairs, no duplicate vocabulary
+src/services/schemaFetcher.test.ts     MSMdad schemas are fetched from `main`
+src/services/xsdRequirements.test.ts   the required/optional branching in §2 above
+src/services/xmlSchemaParser.test.ts   generateXPathFromMetaflex, normalizeDataType
 ```
 
 ## Known rough edges

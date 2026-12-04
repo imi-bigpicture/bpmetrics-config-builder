@@ -30,7 +30,7 @@ const XSD_FILES = [
 ];
 
 const GITHUB_RAW_BASE = 'https://raw.githubusercontent.com/imi-bigpicture/bigpicture-metaflex/main/src';
-const LOCAL_FALLBACK_BASE = '/metaflex';
+const LOCAL_FALLBACK_BASE = `${import.meta.env.BASE_URL}metaflex`;
 const CACHE_KEY_PREFIX = 'metaflex_xsd_';
 const METADATA_KEY = 'metaflex_metadata';
 
@@ -176,7 +176,7 @@ export function getXsdMetadata(): XsdMetadata | null {
  */
 export function hasCachedXsdSchemas(): boolean {
   const metadata = getXsdMetadata();
-  return metadata !== null && metadata.fileCount === XSD_FILES.length;
+  return metadata !== null && XSD_FILES.every((filename) => localStorage.getItem(CACHE_KEY_PREFIX + filename));
 }
 
 /**

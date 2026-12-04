@@ -1,4 +1,4 @@
-# bpmetrics Config Builder
+# Bigpicture Metadata Browser
 
 A standalone explorer for Bigpicture MSMdad and XSD schemas — browse entities and attributes and export your selection as JSON. Originally developed as a byproduct of the bpmetrics task; it is not functionally tied to it.
 
@@ -57,11 +57,12 @@ Runs the Vitest suite (also run in CI on every push/PR to `main`, alongside lint
 
 ## Deployment
 
-This is a fully static, client-side-only application — there is no backend, database, or authentication, and no environment variables to configure. `npm run build` produces static assets in `dist/`, which can be served from any static host (e.g. GitHub Pages, Netlify, Vercel, S3/CloudFront, nginx).
+Every push to `main` is published to GitHub Pages by [deploy.yml](.github/workflows/deploy.yml): https://imi-bigpicture.github.io/bp-metadata-browser/
 
-One requirement: the app uses client-side routing (`react-router-dom`'s `BrowserRouter`), so the host must rewrite all unmatched paths to `index.html` (an SPA fallback rule). Without this, refreshing or deep-linking to a non-root route will 404.
+This is a static application with no backend, database or authentication, so `npm run build` output (`dist/`) can also be served from any other static host. Two things to know:
 
-Note: how the previous live deployment was actually built and shipped isn't captured anywhere in this repository (no `vercel.json`, `netlify.toml`, or deploy-step GitHub Action) — CI here runs lint/typecheck/test/build, not deploy. Whoever hosts this next will need to set up their own deploy step.
+- If the app is served from a subfolder, set `BASE_PATH` when building, for example `BASE_PATH=/bp-metadata-browser/ npm run build`.
+- The host must serve `index.html` for unknown paths, or opening `/bpselect` directly gives a 404. The deploy workflow does this by copying `index.html` to `404.html`.
 
 ## Documentation
 
@@ -82,7 +83,7 @@ src/
 
 ## Author
 
-Originally created and authored by Emre Balsever. Contributed to the imi-bigpicture organization as an open-source project ([imi-bigpicture/bpmetrics-config-builder](https://github.com/imi-bigpicture/bpmetrics-config-builder)); see [LICENSE](LICENSE) for the copyright notice.
+Originally created and authored by Emre Balsever. Contributed to the imi-bigpicture organization as an open-source project ([imi-bigpicture/bp-metadata-browser](https://github.com/imi-bigpicture/bp-metadata-browser)); see [LICENSE](LICENSE) for the copyright notice.
 
 ## License
 

@@ -38,14 +38,14 @@ export const WelcomeModal = ({ isOpen, onOpenChange }: WelcomeModalProps) => {
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg">
-        <DialogHeader>
+      <DialogContent className="flex max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-lg sm:p-0">
+        <DialogHeader className="shrink-0 px-5 pb-3 pt-5 sm:px-6 sm:pt-6">
           <div className="flex items-center gap-3 mb-2">
             <div className="w-10 h-10 rounded-lg bg-primary flex items-center justify-center">
               <Database className="w-6 h-6 text-primary-foreground" />
             </div>
             <DialogTitle className="text-xl">
-              Welcome to bpmetrics Config Builder
+              Welcome to Bigpicture Metadata Browser
             </DialogTitle>
           </div>
           <DialogDescription className="text-base">
@@ -55,7 +55,7 @@ export const WelcomeModal = ({ isOpen, onOpenChange }: WelcomeModalProps) => {
           </DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-4 py-4">
+        <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-5 py-3 sm:px-6 sm:py-4">
           <h4 className="font-semibold text-foreground">Quick Start</h4>
           <div className="space-y-3">
             <div className="flex items-start gap-3">
@@ -107,7 +107,7 @@ export const WelcomeModal = ({ isOpen, onOpenChange }: WelcomeModalProps) => {
           </div>
         </div>
 
-        <DialogFooter className="flex-col sm:flex-row gap-4">
+        <DialogFooter className="shrink-0 flex-col gap-3 border-t bg-background px-5 py-4 sm:flex-row sm:px-6">
           <div className="flex items-center space-x-2">
             <Checkbox
               id="dont-show"

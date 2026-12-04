@@ -11,6 +11,16 @@ const CHANGELOG: {
   entries: string[];
 }[] = [
   {
+    version: "v0.7",
+    date: "2026-12-04",
+    label: "improvement",
+    entries: [
+      "Renamed from bpmetrics Config Builder to Bigpicture Metadata Browser.",
+      "Removed the button that selected all SlideTap-required attributes. SlideTap takes them from the MSMdad repository.",
+      "Clearer header and better layout on phones.",
+    ],
+  },
+  {
     version: "v0.6",
     date: "2026-06-18",
     label: "new",
@@ -86,7 +96,7 @@ export const ChangelogPopover = () => {
         <div className="px-4 pt-4 pb-3 border-b">
           <p className="font-semibold text-sm">What's New</p>
           <p className="text-xs text-muted-foreground mt-0.5">
-            Release history for bpmetrics Config Builder
+            Release history for Bigpicture Metadata Browser
           </p>
         </div>
 

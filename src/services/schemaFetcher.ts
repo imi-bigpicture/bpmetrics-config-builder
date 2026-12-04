@@ -34,9 +34,13 @@ const SCHEMA_FILES = [
   '5.4.17_DataCite_Entity.xml',
 ];
 
-const GITHUB_RAW_BASE = 'https://raw.githubusercontent.com/imi-bigpicture/bigpicture-msmdad/main/src';
-const LOCAL_FALLBACK_BASE = '/msmdad';
-const CACHE_KEY_PREFIX = 'msmdad_schema_';
+const MSMDAD_BRANCH = 'main';
+const GITHUB_RAW_BASE = `https://raw.githubusercontent.com/imi-bigpicture/bigpicture-msmdad/${MSMDAD_BRANCH}/src`;
+const LOCAL_FALLBACK_BASE = `${import.meta.env.BASE_URL}msmdad`;
+// Branch-specific keys prevent a deployed update from silently reusing XML
+// cached from the retired `initial` branch.
+const CACHE_KEY_PREFIX = `msmdad_schema_${MSMDAD_BRANCH}_`;
+const LEGACY_CACHE_KEY_PREFIX = 'msmdad_schema_';
 const METADATA_KEY = 'msmdad_metadata';
 
 interface FetchOutcome {
@@ -134,7 +138,7 @@ export async function fetchAllSchemas(forceRefresh: boolean = false): Promise<Fe
   const metadata: SchemaMetadata = {
     lastFetched: new Date().toISOString(),
     sourceRepo: 'https://github.com/imi-bigpicture/bigpicture-msmdad',
-    branch: 'main',
+    branch: MSMDAD_BRANCH,
     version: '2.0.0',
     fileCount: schemas.size,
     fallbackFiles,
@@ -177,29 +181,30 @@ export function getSchemaMetadata(): SchemaMetadata | null {
 }
 
 /**
- * Check if schemas are cached
+ * Check if every schema is cached. The metadata alone isn't enough: files that
+ * came from the bundled copy, or didn't fit in localStorage, are never stored.
  */
 export function hasCachedSchemas(): boolean {
-  const metadata = getSchemaMetadata();
-  return metadata !== null && metadata.fileCount === SCHEMA_FILES.length;
+  return getSchemaMetadata()?.branch === MSMDAD_BRANCH && SCHEMA_FILES.every((filename) => getCachedSchema(filename));
 }
 
 /**
- * Clear all cached schemas
+ * Clear all cached schemas, including entries left by the retired branch.
  */
 export function clearSchemaCache(): void {
   for (const filename of SCHEMA_FILES) {
     localStorage.removeItem(CACHE_KEY_PREFIX + filename);
+    localStorage.removeItem(LEGACY_CACHE_KEY_PREFIX + filename);
   }
   localStorage.removeItem(METADATA_KEY);
 }
 
 /**
- * Check if schemas need update (older than 24 hours)
+ * Check if schemas need update (older than 24 hours or from another branch)
  */
 export function needsUpdate(): boolean {
   const metadata = getSchemaMetadata();
-  if (!metadata) return true;
+  if (!metadata || metadata.branch !== MSMDAD_BRANCH) return true;
 
   const lastFetched = new Date(metadata.lastFetched);
   const now = new Date();

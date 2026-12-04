@@ -87,18 +87,18 @@ const BpselectConfigPage = () => {
       {/* Header */}
       <header className="border-b bg-card">
         <div className="container mx-auto px-4 sm:px-6 py-3 sm:py-4">
-          <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-3 min-w-0">
-              <Button variant="ghost" size="sm" asChild>
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+            <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start">
+              <Button variant="ghost" size="sm" asChild className="self-start">
                 <Link to="/">
                   <ArrowLeft className="w-4 h-4 mr-2" />
                   Back
                 </Link>
               </Button>
-                <div className="min-w-0">
-                <div className="flex items-center gap-2 flex-wrap">
+              <div className="min-w-0 flex-1">
+                <div className="flex items-start gap-2">
                   <Filter className="w-5 h-5 text-primary flex-shrink-0" />
-                  <h1 className="text-lg sm:text-2xl font-bold text-foreground leading-tight">
+                  <h1 className="min-w-0 text-lg sm:text-2xl font-bold text-foreground leading-tight">
                     bpselect Config Builder
                   </h1>
                   <Button variant="ghost" size="icon" asChild className="h-8 w-8" title="bpselect repository (private, requires imi-bigpicture org access)">
@@ -111,22 +111,23 @@ const BpselectConfigPage = () => {
                     </a>
                   </Button>
                 </div>
-                <p className="text-xs sm:text-sm text-muted-foreground">
+                <p className="mt-1 text-xs sm:text-sm text-muted-foreground">
                   Build the SelectionConfig JSON that bpselect consumes to filter and select images from the archive — experimental, not deployed in production.
                 </p>
               </div>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center">
               <Button
                 variant="outline"
                 size="sm"
                 onClick={() => setShowPreview(true)}
                 disabled={!isValid}
+                className="w-full sm:w-auto"
               >
                 <Eye className="w-4 h-4 mr-2" />
                 Preview
               </Button>
-              <Button size="sm" onClick={handleDownload} disabled={!isValid}>
+              <Button size="sm" onClick={handleDownload} disabled={!isValid} className="w-full sm:w-auto">
                 <Download className="w-4 h-4 mr-2" />
                 Download
               </Button>
@@ -190,7 +191,7 @@ const BpselectConfigPage = () => {
               </p>
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
                 <Label htmlFor="max-per-dataset">Max images per dataset</Label>
                 <Input

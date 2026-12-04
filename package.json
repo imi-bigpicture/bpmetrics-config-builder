@@ -1,17 +1,17 @@
 {
-  "name": "bpmetrics-config-builder",
+  "name": "bp-metadata-browser",
   "private": true,
-  "version": "0.6.0",
+  "version": "0.7.0",
   "type": "module",
   "license": "Apache-2.0",
   "author": "Emre Balsever",
   "repository": {
     "type": "git",
-    "url": "https://github.com/imi-bigpicture/bpmetrics-config-builder.git"
+    "url": "https://github.com/imi-bigpicture/bp-metadata-browser.git"
   },
-  "homepage": "https://github.com/imi-bigpicture/bpmetrics-config-builder",
+  "homepage": "https://imi-bigpicture.github.io/bp-metadata-browser/",
   "bugs": {
-    "url": "https://github.com/imi-bigpicture/bpmetrics-config-builder/issues"
+    "url": "https://github.com/imi-bigpicture/bp-metadata-browser/issues"
   },
   "engines": {
     "node": ">=18"

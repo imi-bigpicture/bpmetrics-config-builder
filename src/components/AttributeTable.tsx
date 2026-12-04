@@ -4,7 +4,7 @@ import { Card } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import { Search, X, Sparkles } from "lucide-react";
+import { Search, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Select,
@@ -28,7 +28,6 @@ interface AttributeTableProps {
   selectedAttributes: Set<string>;
   onToggleAttribute: (attributeId: string) => void;
   onToggleManyAttributes?: (attributeIds: string[], select: boolean) => void;
-  onSelectSlidetapMinimum?: () => void;
 }
 
 export const AttributeTable = ({
@@ -37,7 +36,6 @@ export const AttributeTable = ({
   selectedAttributes,
   onToggleAttribute,
   onToggleManyAttributes,
-  onSelectSlidetapMinimum,
 }: AttributeTableProps) => {
   const [searchQuery, setSearchQuery] = useState("");
   const [requiredFilter, setRequiredFilter] = useState<string>("all");
@@ -115,18 +113,6 @@ export const AttributeTable = ({
             </p>
           </div>
           <div className="flex items-center gap-2">
-            {onSelectSlidetapMinimum && (
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={onSelectSlidetapMinimum}
-                className="gap-1 text-muted-foreground hover:text-foreground"
-                title="Select all MSMdad-required attributes across all entities (SlideTap minimum)"
-              >
-                <Sparkles className="w-4 h-4" />
-                Slidetap min
-              </Button>
-            )}
             {filteredAttributes.length > 0 && (
               <Button
                 variant="outline"
